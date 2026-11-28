@@ -12,6 +12,7 @@
  **/
 
 #include "NoiseParams.h"
+#include <stdexcept>
 
 namespace inekf {
 
@@ -19,49 +20,72 @@ using namespace std;
 
 // ------------ NoiseParams -------------
 // Default Constructor
-NoiseParams::NoiseParams() {
+template<ContactModel Model>
+BasicNoiseParams<Model>::BasicNoiseParams() {
     setGyroscopeNoise(0.01);
     setAccelerometerNoise(0.1);
     setGyroscopeBiasNoise(0.00001);
     setAccelerometerBiasNoise(0.0001);
-    setContactNoise(0.1);
+    if constexpr (std::same_as<Model, PointContactModel>) setContactNoise(0.1);
+    else Qc_.setZero();
 }
 
-void NoiseParams::setGyroscopeNoise(double std) { Qg_ = std*std*Eigen::Matrix3d::Identity(); }
-void NoiseParams::setGyroscopeNoise(const Eigen::Vector3d& std) { Qg_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
-void NoiseParams::setGyroscopeNoise(const Eigen::Matrix3d& cov) { Qg_ = cov; }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeNoise(double std) { Qg_ = std*std*Eigen::Matrix3d::Identity(); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeNoise(const Eigen::Vector3d& std) { Qg_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeNoise(const Eigen::Matrix3d& cov) { Qg_ = cov; }
 
-void NoiseParams::setAccelerometerNoise(double std) { Qa_ = std*std*Eigen::Matrix3d::Identity(); }
-void NoiseParams::setAccelerometerNoise(const Eigen::Vector3d& std) { Qa_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
-void NoiseParams::setAccelerometerNoise(const Eigen::Matrix3d& cov) { Qa_ = cov; } 
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerNoise(double std) { Qa_ = std*std*Eigen::Matrix3d::Identity(); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerNoise(const Eigen::Vector3d& std) { Qa_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerNoise(const Eigen::Matrix3d& cov) { Qa_ = cov; }
 
-void NoiseParams::setGyroscopeBiasNoise(double std) { Qbg_ = std*std*Eigen::Matrix3d::Identity(); }
-void NoiseParams::setGyroscopeBiasNoise(const Eigen::Vector3d& std) { Qbg_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
-void NoiseParams::setGyroscopeBiasNoise(const Eigen::Matrix3d& cov) { Qbg_ = cov; }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeBiasNoise(double std) { Qbg_ = std*std*Eigen::Matrix3d::Identity(); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeBiasNoise(const Eigen::Vector3d& std) { Qbg_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setGyroscopeBiasNoise(const Eigen::Matrix3d& cov) { Qbg_ = cov; }
 
-void NoiseParams::setAccelerometerBiasNoise(double std) { Qba_ = std*std*Eigen::Matrix3d::Identity(); }
-void NoiseParams::setAccelerometerBiasNoise(const Eigen::Vector3d& std) { Qba_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
-void NoiseParams::setAccelerometerBiasNoise(const Eigen::Matrix3d& cov) { Qba_ = cov; }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerBiasNoise(double std) { Qba_ = std*std*Eigen::Matrix3d::Identity(); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerBiasNoise(const Eigen::Vector3d& std) { Qba_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setAccelerometerBiasNoise(const Eigen::Matrix3d& cov) { Qba_ = cov; }
 
-void NoiseParams::setContactNoise(double std) { Qc_ = std*std*Eigen::Matrix3d::Identity(); }
-void NoiseParams::setContactNoise(const Eigen::Vector3d& std) { Qc_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
-void NoiseParams::setContactNoise(const Eigen::Matrix3d& cov) { Qc_ = cov; }
-
-Eigen::Matrix3d NoiseParams::getGyroscopeCov() { return Qg_; }
-Eigen::Matrix3d NoiseParams::getAccelerometerCov() { return Qa_; }
-Eigen::Matrix3d NoiseParams::getGyroscopeBiasCov() { return Qbg_; }
-Eigen::Matrix3d NoiseParams::getAccelerometerBiasCov() { return Qba_; }
-Eigen::Matrix3d NoiseParams::getContactCov() { return Qc_; }
-
-std::ostream& operator<<(std::ostream& os, const NoiseParams& p) {
-    os << "--------- Noise Params -------------" << endl;
-    os << "Gyroscope Covariance:\n" << p.Qg_ << endl;
-    os << "Accelerometer Covariance:\n" << p.Qa_ << endl;
-    os << "Gyroscope Bias Covariance:\n" << p.Qbg_ << endl;
-    os << "Accelerometer Bias Covariance:\n" << p.Qba_ << endl;
-    os << "Contact Covariance:\n" << p.Qc_ << endl;
-    os << "-----------------------------------" << endl;
-    return os;
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setContactNoise(double std) requires std::same_as<Model, PointContactModel> { Qc_ = std*std*Eigen::Matrix3d::Identity(); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setContactNoise(const Eigen::Vector3d& std) requires std::same_as<Model, PointContactModel> { Qc_ << std(0)*std(0),0,0, 0,std(1)*std(1),0, 0,0,std(2)*std(2); }
+template<ContactModel Model>
+void BasicNoiseParams<Model>::setContactNoise(const ContactCovariance& cov) {
+    if constexpr (std::same_as<Model, PoseContactModel>) {
+        if (!cov.allFinite() || !cov.isApprox(cov.transpose(), 1e-12))
+            throw std::invalid_argument("pose process covariance must be finite and symmetric");
+        Eigen::SelfAdjointEigenSolver<ContactCovariance> eigen(cov);
+        if (eigen.info() != Eigen::Success || eigen.eigenvalues().minCoeff() < -1e-12*cov.norm())
+            throw std::invalid_argument("pose process covariance must be positive semidefinite");
+    }
+    Qc_ = cov;
 }
 
+template<ContactModel Model>
+Eigen::Matrix3d BasicNoiseParams<Model>::getGyroscopeCov() const { return Qg_; }
+template<ContactModel Model>
+Eigen::Matrix3d BasicNoiseParams<Model>::getAccelerometerCov() const { return Qa_; }
+template<ContactModel Model>
+Eigen::Matrix3d BasicNoiseParams<Model>::getGyroscopeBiasCov() const { return Qbg_; }
+template<ContactModel Model>
+Eigen::Matrix3d BasicNoiseParams<Model>::getAccelerometerBiasCov() const { return Qba_; }
+template<ContactModel Model>
+typename BasicNoiseParams<Model>::ContactCovariance BasicNoiseParams<Model>::getContactCov() const { return Qc_; }
+
+
+template class BasicNoiseParams<PointContactModel>;
+template class BasicNoiseParams<PoseContactModel>;
 } // end inekf namespace

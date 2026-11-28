@@ -17,8 +17,21 @@
 #include <iostream>
 #include <vector>
 #include <map>
+#include "ContactModels.h"
 
 namespace inekf {
+
+/** FK pose T_IF with right-local foot noise, ordered [translation; rotation].
+ * Z_IF = T_IF_true Exp(n). Covariance and cross blocks refer to n, not Log(Z).
+ */
+struct PoseKinematics {
+    int id;
+    Eigen::Matrix4d pose;
+    Matrix6d covariance;
+    PoseKinematics(int contact_id, const Eigen::Matrix4d& measured_pose, const Matrix6d& noise)
+        : id(contact_id), pose(measured_pose), covariance(noise) {}
+};
+using vectorPoseKinematics = std::vector<PoseKinematics, Eigen::aligned_allocator<PoseKinematics>>;
 
 // Simple class to hold general observations 
 class Observation {

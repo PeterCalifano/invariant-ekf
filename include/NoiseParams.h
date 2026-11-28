@@ -13,14 +13,17 @@
 #ifndef NOISEPARAMS_H
 #define NOISEPARAMS_H 
 #include <Eigen/Dense>
+#include "ContactModels.h"
 #include <iostream>
 
 namespace inekf {
 
-class NoiseParams {
+template<ContactModel Model>
+class BasicNoiseParams {
 
     public:
-        NoiseParams();
+        using ContactCovariance = Eigen::Matrix<double, Model::dimension, Model::dimension>;
+        BasicNoiseParams();
 
         void setGyroscopeNoise(double std);
         void setGyroscopeNoise(const Eigen::Vector3d& std);
@@ -38,26 +41,37 @@ class NoiseParams {
         void setAccelerometerBiasNoise(const Eigen::Vector3d& std);
         void setAccelerometerBiasNoise(const Eigen::Matrix3d& cov);  
 
-        void setContactNoise(double std);
-        void setContactNoise(const Eigen::Vector3d& std);
-        void setContactNoise(const Eigen::Matrix3d& cov);
+        void setContactNoise(double std) requires std::same_as<Model, PointContactModel>;
+        void setContactNoise(const Eigen::Vector3d& std) requires std::same_as<Model, PointContactModel>;
+        void setContactNoise(const ContactCovariance& cov);
 
-        Eigen::Matrix3d getGyroscopeCov();
-        Eigen::Matrix3d getAccelerometerCov();
-        Eigen::Matrix3d getGyroscopeBiasCov();
-        Eigen::Matrix3d getAccelerometerBiasCov();
-        Eigen::Matrix3d getContactCov();
+        Eigen::Matrix3d getGyroscopeCov() const;
+        Eigen::Matrix3d getAccelerometerCov() const;
+        Eigen::Matrix3d getGyroscopeBiasCov() const;
+        Eigen::Matrix3d getAccelerometerBiasCov() const;
+        ContactCovariance getContactCov() const;
 
-        friend std::ostream& operator<<(std::ostream& os, const NoiseParams& p);  
+        friend std::ostream& operator<<(std::ostream& os, const BasicNoiseParams& p) {
+            return os << "--------- Noise Params -------------\n"
+                      << "Gyroscope Covariance:\n" << p.Qg_ << '\n'
+                      << "Accelerometer Covariance:\n" << p.Qa_ << '\n'
+                      << "Gyroscope Bias Covariance:\n" << p.Qbg_ << '\n'
+                      << "Accelerometer Bias Covariance:\n" << p.Qba_ << '\n'
+                      << "Contact Covariance:\n" << p.Qc_ << '\n'
+                      << "-----------------------------------\n";
+        }
 
     private:
         Eigen::Matrix3d Qg_;
         Eigen::Matrix3d Qa_;
         Eigen::Matrix3d Qbg_;
         Eigen::Matrix3d Qba_;
-        Eigen::Matrix3d Ql_;
-        Eigen::Matrix3d Qc_;
+        ContactCovariance Qc_;
 };
 
+using NoiseParams = BasicNoiseParams<PointContactModel>;
+using PoseNoiseParams = BasicNoiseParams<PoseContactModel>;
+extern template class BasicNoiseParams<PointContactModel>;
+extern template class BasicNoiseParams<PoseContactModel>;
 } // end inekf namespace
 #endif 

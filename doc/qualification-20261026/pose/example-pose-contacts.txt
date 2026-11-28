@@ -1,0 +1,6 @@
+Joint covariance dimension: 27
+Left world-foot pose:
+   1    0    0    0
+   0    1    0  0.1
+   0    0    1 -0.5
+   0    0    0    1

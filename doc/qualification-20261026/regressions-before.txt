@@ -1,0 +1,310 @@
+Internal ctest changing into directory: /tmp/inekf-review-rt9i_uy_/build
+Test project /tmp/inekf-review-rt9i_uy_/build
+      Start  1: SO3 integrals agree with their power series near zero
+ 1/42 Test  #1: SO3 integrals agree with their power series near zero ............................................***Failed    0.01 sec
+Filters: "SO3 integrals agree with their power series near zero"
+Randomness seeded to: 2041492666
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+SO3 integrals agree with their power series near zero
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:22
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:27: FAILED:
+  REQUIRE( (inekf::Gamma_SO3(w, m) - gammaReference(w, m)).norm() < 2e-13 )
+with expansion:
+  0.0 < 0.0
+with message:
+  angle=1e-12 m=0
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 6 | 5 passed | 1 failed
+
+
+      Start  2: Propagation matches the exponential of the continuous left error dynamics
+ 2/42 Test  #2: Propagation matches the exponential of the continuous left error dynamics ........................***Failed    0.01 sec
+Filters: "Propagation matches the exponential of the continuous left error dynamics"
+Randomness seeded to: 4148147531
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Propagation matches the exponential of the continuous left error dynamics
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:32
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:61: FAILED:
+  REQUIRE( (filter.getState().getP() - Phi * P0 * Phi.transpose()).norm() < 2e-11 )
+with expansion:
+  0.000010353 < 0.0
+with message:
+  dt=0.001 angle=0
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 1 | 1 failed
+
+
+      Start  3: Correlated contact correction matches an independent dense Kalman update
+ 3/42 Test  #3: Correlated contact correction matches an independent dense Kalman update .........................   Passed    0.00 sec
+      Start  4: SEK3 exponential retains tiny rotations and translations
+ 4/42 Test  #4: SEK3 exponential retains tiny rotations and translations .........................................***Failed    0.01 sec
+Filters: "SEK3 exponential retains tiny rotations and translations"
+Randomness seeded to: 795420394
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+SEK3 exponential retains tiny rotations and translations
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:106
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:112: FAILED:
+  REQUIRE( (X.topLeftCorner<3, 3>() - gammaReference(w, 0)).norm() < 2e-14 )
+with expansion:
+  0.0 < 0.0
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 1 | 1 failed
+
+
+      Start  5: Propagation agrees across invariant coordinates at nonidentity poses
+ 5/42 Test  #5: Propagation agrees across invariant coordinates at nonidentity poses .............................***Failed    0.00 sec
+Filters: "Propagation agrees across invariant coordinates at nonidentity poses"
+Randomness seeded to: 1854679276
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Propagation agrees across invariant coordinates at nonidentity poses
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:118
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_numerics.cpp:142: FAILED:
+  REQUIRE( (fr.getState().getP() - transform * fl.getState().getP() * transform.transpose()).norm() < 1e-10 )
+with expansion:
+  0.0000000005 < 0.0000000001
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 4 | 3 passed | 1 failed
+
+
+      Start  6: New contacts retain shared FK noise at initialization
+ 6/42 Test  #6: New contacts retain shared FK noise at initialization ............................................***Failed    0.01 sec
+Filters: "New contacts retain shared FK noise at initialization"
+Randomness seeded to: 1606037886
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+New contacts retain shared FK noise at initialization
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:9
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:33: FAILED:
+  REQUIRE( (filter.getState().getP().block<3, 3>(9, 12) - expected).norm() < 1e-12 )
+with expansion:
+  0.0007549834 < 0.0
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 1 | 1 failed
+
+
+      Start  7: Four encoder-correlated foot corners remain a valid joint measurement
+ 7/42 Test  #7: Four encoder-correlated foot corners remain a valid joint measurement ............................   Passed    0.00 sec
+      Start  8: Nonsymmetric cross blocks transpose when their pair key is reversed
+ 8/42 Test  #8: Nonsymmetric cross blocks transpose when their pair key is reversed ..............................   Passed    0.00 sec
+      Start  9: Mixed contact correction and augmentation matches Gaussian conditioning
+ 9/42 Test  #9: Mixed contact correction and augmentation matches Gaussian conditioning ..........................***Failed    0.00 sec
+Filters: "Mixed contact correction and augmentation matches Gaussian conditioning"
+Randomness seeded to: 2746954875
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Mixed contact correction and augmentation matches Gaussian conditioning
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:85
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:133: FAILED:
+  REQUIRE( std::abs(actual(i, j) - expected(ri, rj)) < 1e-11 )
+with expansion:
+  0.000274042 < 0.0
+
+===============================================================================
+test cases:   1 |   0 passed | 1 failed
+assertions: 202 | 201 passed | 1 failed
+
+
+      Start 10: Mixed correlated contacts agree across invariant error coordinates
+10/42 Test #10: Mixed correlated contacts agree across invariant error coordinates ...............................   Passed    0.00 sec
+      Start 11: Conflicting cross covariance keys fail before state mutation
+11/42 Test #11: Conflicting cross covariance keys fail before state mutation .....................................***Failed    0.00 sec
+Filters: "Conflicting cross covariance keys fail before state mutation"
+Randomness seeded to: 1565741736
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Conflicting cross covariance keys fail before state mutation
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:171
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:179: FAILED:
+  REQUIRE_THROWS_AS( filter.CorrectKinematics(kin, cross), std::invalid_argument )
+because no exception was thrown where one was expected:
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 1 | 1 failed
+
+
+      Start 12: Singular innovation covariance is rejected without changing the estimate
+12/42 Test #12: Singular innovation covariance is rejected without changing the estimate .........................***Failed    0.00 sec
+Filters: "Singular innovation covariance is rejected without changing the estimate"
+Randomness seeded to: 269939933
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Singular innovation covariance is rejected without changing the estimate
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:184
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_contact_covariance.cpp:194: FAILED:
+  REQUIRE_THROWS_AS( filter.CorrectKinematics(kin), std::runtime_error )
+because no exception was thrown where one was expected:
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 1 | 1 failed
+
+
+      Start 13: Removing several interleaved contacts preserves retained covariance exactly
+13/42 Test #13: Removing several interleaved contacts preserves retained covariance exactly ......................   Passed    0.00 sec
+      Start 14: skew is antisymmetric and maps to the cross product
+14/42 Test #14: skew is antisymmetric and maps to the cross product ..............................................   Passed    0.00 sec
+      Start 15: Exp_SO3 of zero twist is identity
+15/42 Test #15: Exp_SO3 of zero twist is identity ................................................................   Passed    0.00 sec
+      Start 16: Exp_SO3 matches a known rotation about z
+16/42 Test #16: Exp_SO3 matches a known rotation about z .........................................................   Passed    0.00 sec
+      Start 17: Gamma_SO3 at zero twist equals I/m!
+17/42 Test #17: Gamma_SO3 at zero twist equals I/m! ..............................................................   Passed    0.00 sec
+      Start 18: Gamma_SO3 m=0 equals Exp_SO3; Jacobian helpers are consistent
+18/42 Test #18: Gamma_SO3 m=0 equals Exp_SO3; Jacobian helpers are consistent ....................................   Passed    0.00 sec
+      Start 19: Exp_SEK3 of zero is the 5x5 identity
+19/42 Test #19: Exp_SEK3 of zero is the 5x5 identity .............................................................   Passed    0.00 sec
+      Start 20: Exp_SEK3 places rotation and translation blocks correctly
+20/42 Test #20: Exp_SEK3 places rotation and translation blocks correctly ........................................   Passed    0.00 sec
+      Start 21: Adjoint_SEK3 of identity is the 9x9 identity
+21/42 Test #21: Adjoint_SEK3 of identity is the 9x9 identity .....................................................   Passed    0.00 sec
+      Start 22: Adjoint_SEK3 rotation block and cross-coupling are correct
+22/42 Test #22: Adjoint_SEK3 rotation block and cross-coupling are correct .......................................   Passed    0.00 sec
+      Start 23: Default RobotState has the expected dimensions
+23/42 Test #23: Default RobotState has the expected dimensions ...................................................   Passed    0.00 sec
+      Start 24: RobotState getters return the components set on X/Theta
+24/42 Test #24: RobotState getters return the components set on X/Theta ..........................................   Passed    0.00 sec
+      Start 25: WorldCentric world accessors equal the raw accessors
+25/42 Test #25: WorldCentric world accessors equal the raw accessors .............................................   Passed    0.00 sec
+      Start 26: Xinv is the SE_K(3) inverse of X
+26/42 Test #26: Xinv is the SE_K(3) inverse of X .................................................................   Passed    0.00 sec
+      Start 27: Propagate with zero IMU integrates gravity (free fall)
+27/42 Test #27: Propagate with zero IMU integrates gravity (free fall) ...........................................   Passed    0.00 sec
+      Start 28: Propagate with pure angular velocity rotates the orientation
+28/42 Test #28: Propagate with pure angular velocity rotates the orientation .....................................   Passed    0.01 sec
+      Start 29: Propagate keeps covariance symmetric, PSD, and growing
+29/42 Test #29: Propagate keeps covariance symmetric, PSD, and growing ...........................................   Passed    0.00 sec
+      Start 30: Correlated CorrectKinematics with an empty map equals the single-arg path
+30/42 Test #30: Correlated CorrectKinematics with an empty map equals the single-arg path ........................   Passed    0.00 sec
+      Start 31: Correlated CorrectKinematics changes the posterior, scales with the cross block, and stays PSD
+31/42 Test #31: Correlated CorrectKinematics changes the posterior, scales with the cross block, and stays PSD ...   Passed    0.00 sec
+      Start 32: Correlated CorrectKinematics is symmetric in the contact-pair key ordering
+32/42 Test #32: Correlated CorrectKinematics is symmetric in the contact-pair key ordering .......................   Passed    0.00 sec
+      Start 33: Correlated CorrectKinematics ignores cross entries for uncorrected contacts
+33/42 Test #33: Correlated CorrectKinematics ignores cross entries for uncorrected contacts ......................   Passed    0.00 sec
+      Start 34: Correlated CorrectKinematics preserves the contact lifecycle
+34/42 Test #34: Correlated CorrectKinematics preserves the contact lifecycle .....................................   Passed    0.00 sec
+      Start 35: CorrectKinematics augments state with a newly indicated contact
+35/42 Test #35: CorrectKinematics augments state with a newly indicated contact ..................................   Passed    0.01 sec
+      Start 36: CorrectKinematics innovation matches the closed-form residual
+36/42 Test #36: CorrectKinematics innovation matches the closed-form residual ....................................   Passed    0.00 sec
+      Start 37: CorrectKinematics moves the relative contact estimate toward the measurement
+37/42 Test #37: CorrectKinematics moves the relative contact estimate toward the measurement .....................   Passed    0.00 sec
+      Start 38: CorrectKinematics marginalizes a dropped contact
+38/42 Test #38: CorrectKinematics marginalizes a dropped contact .................................................   Passed    0.00 sec
+      Start 39: CorrectKinematics golden pin: two-contact correction
+39/42 Test #39: CorrectKinematics golden pin: two-contact correction .............................................   Passed    0.00 sec
+      Start 40: Known prior landmarks correct pose without augmenting state
+40/42 Test #40: Known prior landmarks correct pose without augmenting state ......................................***Failed    0.00 sec
+Filters: "Known prior landmarks correct pose without augmenting state"
+Randomness seeded to: 370467190
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inekf_tests is a Catch2 v3.4.0 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Known prior landmarks correct pose without augmenting state
+-------------------------------------------------------------------------------
+/tmp/inekf-review-rt9i_uy_/source/tests/test_correct_landmarks.cpp:17
+...............................................................................
+
+/tmp/inekf-review-rt9i_uy_/source/tests/test_correct_landmarks.cpp:36: FAILED:
+  REQUIRE( (filter.getState().getX() - Exp_SEK3(delta.head(9)) * initial.getX()).norm() < 1e-12 )
+with expansion:
+  4.7907779066 < 0.0
+
+===============================================================================
+test cases: 1 | 1 failed
+assertions: 4 | 3 passed | 1 failed
+
+
+      Start 41: CorrectLandmarks augments a new landmark then corrects on re-observation
+41/42 Test #41: CorrectLandmarks augments a new landmark then corrects on re-observation .........................   Passed    0.00 sec
+      Start 42: RemoveLandmarks and KeepLandmarks marginalize estimated landmarks
+42/42 Test #42: RemoveLandmarks and KeepLandmarks marginalize estimated landmarks ................................   Passed    0.00 sec
+
+79% tests passed, 9 tests failed out of 42
+
+Total Test time (real) =   0.15 sec
+
+The following tests FAILED:
+	  1 - SO3 integrals agree with their power series near zero (Failed)
+	  2 - Propagation matches the exponential of the continuous left error dynamics (Failed)
+	  4 - SEK3 exponential retains tiny rotations and translations (Failed)
+	  5 - Propagation agrees across invariant coordinates at nonidentity poses (Failed)
+	  6 - New contacts retain shared FK noise at initialization (Failed)
+	  9 - Mixed contact correction and augmentation matches Gaussian conditioning (Failed)
+	 11 - Conflicting cross covariance keys fail before state mutation (Failed)
+	 12 - Singular innovation covariance is rejected without changing the estimate (Failed)
+	 40 - Known prior landmarks correct pose without augmenting state (Failed)

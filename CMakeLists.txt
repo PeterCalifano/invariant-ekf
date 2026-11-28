@@ -1,150 +1,75 @@
-# Specify the minimum version for CMake
-cmake_minimum_required(VERSION 2.8.3)
-# Project's name
-project(inekf)
+cmake_minimum_required(VERSION 3.16)
+project(inekf LANGUAGES CXX)
 
-option(USE_CPP17 "Use flag -std=c++17" ON)
+if(DEFINED USE_CPP17)
+    message(DEPRECATION "USE_CPP17 is retired; inekf now requires C++20")
+endif()
 option(USE_MUTEX "Use mutex in code" OFF)
+option(INEKF_BUILD_TESTS "Build Catch2 unit tests (may fetch Catch2)" OFF)
+option(INEKF_BUILD_EXAMPLES "Build examples and legacy timing programs" ON)
+option(INEKF_BUILD_BENCHMARKS "Build the deterministic timing benchmark" OFF)
 
-message("USE_CPP17: " ${USE_CPP17})
-message("USE_MUTEX: " ${USE_MUTEX})
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
+endif()
 
-if (USE_MUTEX AND NOT USE_CPP17)
-message("test")
-    message(FATAL_ERROR "You cannot have USE_CPP17 = OFF AND USE_MUTEX = ON")
-endif (USE_MUTEX AND NOT USE_CPP17)
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
-# Set compiler flags
-if (USE_CPP17)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
-endif(USE_CPP17)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wl,--no-as-needed")
-set(CMAKE_BUILD_TYPE Release)
-if (USE_MUTEX)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DINEKF_USE_MUTEX=true")
-else (USE_MUTEX)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DINEKF_USE_MUTEX=false")
-endif(USE_MUTEX)
-SET(CMAKE_CXX_COMPILER /usr/bin/g++)
-
-message("CMAKE_CXX_FLAGS: " ${CMAKE_CXX_FLAGS})
-unset(USE_CPP17)
-unset(USE_MUTEX)
-
-# Set the output folder where your program will be created  
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib)
-
-############################################
-#  The following folders will be included  #
-############################################
-include_directories("${PROJECT_SOURCE_DIR}/include/")
-
-# Threading
-find_package (Threads)
-
-# Boost
-find_package(Boost 1.57 REQUIRED COMPONENTS system)
-include_directories(${Boost_INCLUDE_DIR})
-message("Boost_INCLUDE_DIR: " ${Boost_INCLUDE_DIR})
-
-# Eigen 
-find_package(Eigen3 REQUIRED)
-include_directories(${EIGEN3_INCLUDE_DIR})
-message("EIGEN3_INCLUDE_DIR: " ${EIGEN3_INCLUDE_DIR})
-
-# Adding all classes
-file(GLOB src_files
-    "${PROJECT_SOURCE_DIR}/src/*.cpp"
-)
-
-######################
-#  Add Execuatables  #
-######################
-link_directories(${PROJECT_SOURCE_DIR}/${Boost_LIBRARY_DIRS})
-
-add_executable(landmarks ${PROJECT_SOURCE_DIR}/src/examples/landmarks.cpp ${src_files})
-add_executable(kinematics ${PROJECT_SOURCE_DIR}/src/examples/kinematics.cpp ${src_files})
-add_executable(propagation_speed ${PROJECT_SOURCE_DIR}/src/tests/propagation_speed.cpp ${src_files})
-add_executable(correction_speed ${PROJECT_SOURCE_DIR}/src/tests/correction_speed.cpp ${src_files})
-add_executable(large_state_speed ${PROJECT_SOURCE_DIR}/src/tests/large_state_speed.cpp ${src_files})
-add_executable(left_vs_right_error_dynamics ${PROJECT_SOURCE_DIR}/src/tests/left_vs_right_error_dynamics.cpp ${src_files})
-
-target_link_libraries(landmarks ${Boost_LIBRARIES})
-target_link_libraries(kinematics ${Boost_LIBRARIES})
-target_link_libraries(propagation_speed ${Boost_LIBRARIES})
-target_link_libraries(correction_speed ${Boost_LIBRARIES})
-target_link_libraries(large_state_speed ${Boost_LIBRARIES})
-target_link_libraries(left_vs_right_error_dynamics ${Boost_LIBRARIES})
-
-# Create Library
 add_library(inekf SHARED
-    "${PROJECT_SOURCE_DIR}/src/InEKF.cpp"
-    "${PROJECT_SOURCE_DIR}/src/RobotState.cpp"
-    "${PROJECT_SOURCE_DIR}/src/LieGroup.cpp"
-    "${PROJECT_SOURCE_DIR}/src/NoiseParams.cpp"
-    "${PROJECT_SOURCE_DIR}/src/Observations.cpp"
+    src/InEKF.cpp
+    src/RobotState.cpp
+    src/LieGroup.cpp
+    src/SE3.cpp
+    src/PoseContact.cpp
+    src/PoseKinematics.cpp
+    src/NoiseParams.cpp
+    src/Observations.cpp
 )
-set_target_properties(inekf PROPERTIES LIBRARY_OUTPUT_NAME inekf)
+add_library(inekf::inekf ALIAS inekf)
+target_include_directories(inekf PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
+target_link_libraries(inekf PUBLIC Eigen3::Eigen)
+target_compile_features(inekf PUBLIC cxx_std_20)
+target_compile_definitions(inekf PUBLIC INEKF_USE_MUTEX=$<BOOL:${USE_MUTEX}>)
 
+if(INEKF_BUILD_EXAMPLES)
+    find_package(Boost 1.57 REQUIRED COMPONENTS system)
+    foreach(example landmarks kinematics pose_contacts)
+        add_executable(${example} src/examples/${example}.cpp)
+        target_link_libraries(${example} PRIVATE inekf Boost::system)
+    endforeach()
+    foreach(benchmark propagation_speed correction_speed large_state_speed left_vs_right_error_dynamics)
+        add_executable(${benchmark} src/tests/${benchmark}.cpp)
+        target_link_libraries(${benchmark} PRIVATE inekf Boost::system)
+    endforeach()
+endif()
 
+if(INEKF_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+if(INEKF_BUILD_BENCHMARKS)
+    add_executable(inekf_benchmark tests/benchmark.cpp)
+    target_link_libraries(inekf_benchmark PRIVATE inekf)
+    add_executable(inekf_pose_benchmark tests/benchmark_pose.cpp)
+    target_link_libraries(inekf_pose_benchmark PRIVATE inekf)
+endif()
 
-#=============================================
-# to allow find_package() on inekf
-#=============================================
-# 
-# the following case be used in an external project requiring inekf:
-#  ...
-#  find_package(inekf) 
-#  include_directories(${inekf_INCLUDE_DIRS}) 
-#  ...
-
-# NOTE: the following will support find_package for 1) local build (make) and 2) for installed files (make install)
-
-# 1- local build #
-
-# Register the local build in case one doesn't use "make install"
-export(PACKAGE inekf)
-
-# Create variable for the local build tree
-#set_target_properties(inekf PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
-get_property(inekf_include_dirs DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY INCLUDE_DIRECTORIES)
-get_property(inekf_library_dirs TARGET inekf PROPERTY LIBRARY_OUTPUT_DIRECTORY)
-get_property(inekf_libraries TARGET inekf PROPERTY LIBRARY_OUTPUT_NAME)
-
-message("inekf_include_dirs: " ${inekf_include_dirs})
-message("inekf_library_dirs: " ${inekf_library_dirs})
-message("inekf_libraries: " ${inekf_libraries})
-
-# Configure config file for local build tree
-configure_file(inekfConfig.cmake.in
-  "${PROJECT_BINARY_DIR}/inekfConfig.cmake" @ONLY)
-
-message("PROJECT_BINARY_DIR: " ${PROJECT_BINARY_DIR})
-
-# # 2- installation build #
-
-# # Change the include location for the case of an install location
-# set(inekf_include_dirs ${CMAKE_INSTALL_PREFIX}/include ${EIGEN_INCLUDE_DIR})
-
-# # We put the generated file for installation in a different repository (i.e., ./CMakeFiles/)
-# configure_file(inekfConfig.cmake.in
-#   "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/inekfConfig.cmake" @ONLY)
-
-# install(FILES
-#   "${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/inekfConfig.cmake"
-#   DESTINATION share/inekf/cmake COMPONENT dev)
-
- install(     
- DIRECTORY include     
- DESTINATION include     
- )     
-     
- install(     
-   TARGETS inekf     
-   EXPORT inekf     
-   LIBRARY DESTINATION lib     
-   ARCHIVE DESTINATION lib     
-   RUNTIME DESTINATION bin     
-   INCLUDES DESTINATION include     
- )
+install(TARGETS inekf EXPORT inekfTargets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT inekfTargets NAMESPACE inekf:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/inekf)
+configure_package_config_file(inekfConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/inekfConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/inekf
+)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/inekfConfig.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/inekf)
+export(EXPORT inekfTargets NAMESPACE inekf:: FILE ${CMAKE_CURRENT_BINARY_DIR}/inekfTargets.cmake)

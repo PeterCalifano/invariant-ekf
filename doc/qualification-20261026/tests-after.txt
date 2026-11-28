@@ -1,0 +1,90 @@
+Internal ctest changing into directory: /tmp/inekf-review-rt9i_uy_/after-build
+Test project /tmp/inekf-review-rt9i_uy_/after-build
+      Start  1: SO3 integrals agree with their power series near zero
+ 1/42 Test  #1: SO3 integrals agree with their power series near zero ............................................   Passed    0.01 sec
+      Start  2: Propagation matches the exponential of the continuous left error dynamics
+ 2/42 Test  #2: Propagation matches the exponential of the continuous left error dynamics ........................   Passed    0.01 sec
+      Start  3: Correlated contact correction matches an independent dense Kalman update
+ 3/42 Test  #3: Correlated contact correction matches an independent dense Kalman update .........................   Passed    0.00 sec
+      Start  4: SEK3 exponential retains tiny rotations and translations
+ 4/42 Test  #4: SEK3 exponential retains tiny rotations and translations .........................................   Passed    0.00 sec
+      Start  5: Propagation agrees across invariant coordinates at nonidentity poses
+ 5/42 Test  #5: Propagation agrees across invariant coordinates at nonidentity poses .............................   Passed    0.01 sec
+      Start  6: New contacts retain shared FK noise at initialization
+ 6/42 Test  #6: New contacts retain shared FK noise at initialization ............................................   Passed    0.00 sec
+      Start  7: Four encoder-correlated foot corners remain a valid joint measurement
+ 7/42 Test  #7: Four encoder-correlated foot corners remain a valid joint measurement ............................   Passed    0.00 sec
+      Start  8: Nonsymmetric cross blocks transpose when their pair key is reversed
+ 8/42 Test  #8: Nonsymmetric cross blocks transpose when their pair key is reversed ..............................   Passed    0.00 sec
+      Start  9: Mixed contact correction and augmentation matches Gaussian conditioning
+ 9/42 Test  #9: Mixed contact correction and augmentation matches Gaussian conditioning ..........................   Passed    0.00 sec
+      Start 10: Mixed correlated contacts agree across invariant error coordinates
+10/42 Test #10: Mixed correlated contacts agree across invariant error coordinates ...............................   Passed    0.00 sec
+      Start 11: Conflicting cross covariance keys fail before state mutation
+11/42 Test #11: Conflicting cross covariance keys fail before state mutation .....................................   Passed    0.00 sec
+      Start 12: Singular innovation covariance is rejected without changing the estimate
+12/42 Test #12: Singular innovation covariance is rejected without changing the estimate .........................   Passed    0.00 sec
+      Start 13: Removing several interleaved contacts preserves retained covariance exactly
+13/42 Test #13: Removing several interleaved contacts preserves retained covariance exactly ......................   Passed    0.00 sec
+      Start 14: skew is antisymmetric and maps to the cross product
+14/42 Test #14: skew is antisymmetric and maps to the cross product ..............................................   Passed    0.01 sec
+      Start 15: Exp_SO3 of zero twist is identity
+15/42 Test #15: Exp_SO3 of zero twist is identity ................................................................   Passed    0.00 sec
+      Start 16: Exp_SO3 matches a known rotation about z
+16/42 Test #16: Exp_SO3 matches a known rotation about z .........................................................   Passed    0.00 sec
+      Start 17: Gamma_SO3 at zero twist equals I/m!
+17/42 Test #17: Gamma_SO3 at zero twist equals I/m! ..............................................................   Passed    0.00 sec
+      Start 18: Gamma_SO3 m=0 equals Exp_SO3; Jacobian helpers are consistent
+18/42 Test #18: Gamma_SO3 m=0 equals Exp_SO3; Jacobian helpers are consistent ....................................   Passed    0.00 sec
+      Start 19: Exp_SEK3 of zero is the 5x5 identity
+19/42 Test #19: Exp_SEK3 of zero is the 5x5 identity .............................................................   Passed    0.00 sec
+      Start 20: Exp_SEK3 places rotation and translation blocks correctly
+20/42 Test #20: Exp_SEK3 places rotation and translation blocks correctly ........................................   Passed    0.00 sec
+      Start 21: Adjoint_SEK3 of identity is the 9x9 identity
+21/42 Test #21: Adjoint_SEK3 of identity is the 9x9 identity .....................................................   Passed    0.00 sec
+      Start 22: Adjoint_SEK3 rotation block and cross-coupling are correct
+22/42 Test #22: Adjoint_SEK3 rotation block and cross-coupling are correct .......................................   Passed    0.00 sec
+      Start 23: Default RobotState has the expected dimensions
+23/42 Test #23: Default RobotState has the expected dimensions ...................................................   Passed    0.00 sec
+      Start 24: RobotState getters return the components set on X/Theta
+24/42 Test #24: RobotState getters return the components set on X/Theta ..........................................   Passed    0.01 sec
+      Start 25: WorldCentric world accessors equal the raw accessors
+25/42 Test #25: WorldCentric world accessors equal the raw accessors .............................................   Passed    0.00 sec
+      Start 26: Xinv is the SE_K(3) inverse of X
+26/42 Test #26: Xinv is the SE_K(3) inverse of X .................................................................   Passed    0.00 sec
+      Start 27: Propagate with zero IMU integrates gravity (free fall)
+27/42 Test #27: Propagate with zero IMU integrates gravity (free fall) ...........................................   Passed    0.00 sec
+      Start 28: Propagate with pure angular velocity rotates the orientation
+28/42 Test #28: Propagate with pure angular velocity rotates the orientation .....................................   Passed    0.00 sec
+      Start 29: Propagate keeps covariance symmetric, PSD, and growing
+29/42 Test #29: Propagate keeps covariance symmetric, PSD, and growing ...........................................   Passed    0.01 sec
+      Start 30: Correlated CorrectKinematics with an empty map equals the single-arg path
+30/42 Test #30: Correlated CorrectKinematics with an empty map equals the single-arg path ........................   Passed    0.00 sec
+      Start 31: Correlated CorrectKinematics changes the posterior, scales with the cross block, and stays PSD
+31/42 Test #31: Correlated CorrectKinematics changes the posterior, scales with the cross block, and stays PSD ...   Passed    0.00 sec
+      Start 32: Correlated CorrectKinematics is symmetric in the contact-pair key ordering
+32/42 Test #32: Correlated CorrectKinematics is symmetric in the contact-pair key ordering .......................   Passed    0.01 sec
+      Start 33: Correlated CorrectKinematics ignores cross entries for uncorrected contacts
+33/42 Test #33: Correlated CorrectKinematics ignores cross entries for uncorrected contacts ......................   Passed    0.00 sec
+      Start 34: Correlated CorrectKinematics preserves the contact lifecycle
+34/42 Test #34: Correlated CorrectKinematics preserves the contact lifecycle .....................................   Passed    0.00 sec
+      Start 35: CorrectKinematics augments state with a newly indicated contact
+35/42 Test #35: CorrectKinematics augments state with a newly indicated contact ..................................   Passed    0.00 sec
+      Start 36: CorrectKinematics innovation matches the closed-form residual
+36/42 Test #36: CorrectKinematics innovation matches the closed-form residual ....................................   Passed    0.00 sec
+      Start 37: CorrectKinematics moves the relative contact estimate toward the measurement
+37/42 Test #37: CorrectKinematics moves the relative contact estimate toward the measurement .....................   Passed    0.00 sec
+      Start 38: CorrectKinematics marginalizes a dropped contact
+38/42 Test #38: CorrectKinematics marginalizes a dropped contact .................................................   Passed    0.00 sec
+      Start 39: CorrectKinematics golden pin: two-contact correction
+39/42 Test #39: CorrectKinematics golden pin: two-contact correction .............................................   Passed    0.00 sec
+      Start 40: Known prior landmarks correct pose without augmenting state
+40/42 Test #40: Known prior landmarks correct pose without augmenting state ......................................   Passed    0.00 sec
+      Start 41: CorrectLandmarks augments a new landmark then corrects on re-observation
+41/42 Test #41: CorrectLandmarks augments a new landmark then corrects on re-observation .........................   Passed    0.00 sec
+      Start 42: RemoveLandmarks and KeepLandmarks marginalize estimated landmarks
+42/42 Test #42: RemoveLandmarks and KeepLandmarks marginalize estimated landmarks ................................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 42
+
+Total Test time (real) =   0.15 sec

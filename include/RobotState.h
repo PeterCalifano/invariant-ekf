@@ -7,26 +7,29 @@
 /**
  *  @file   RobotState.h
  *  @author Ross Hartley
- *  @brief  Header file for RobotState
+ *  @brief  Header file for BasicRobotState
  *  @date   September 25, 2018
  **/
 
 #ifndef ROBOTSTATE_H
 #define ROBOTSTATE_H 
 #include <Eigen/Dense>
+#include "ContactModels.h"
+#include <type_traits>
 #include <iostream>
 
 namespace inekf {
 
 enum StateType {WorldCentric, BodyCentric};
 
-class RobotState {
+template<ContactModel Model>
+class BasicRobotState {
 
     public:
-        RobotState();
-        RobotState(const Eigen::MatrixXd& X);
-        RobotState(const Eigen::MatrixXd& X, const Eigen::VectorXd& Theta);
-        RobotState(const Eigen::MatrixXd& X, const Eigen::VectorXd& Theta, const Eigen::MatrixXd& P);
+        BasicRobotState();
+        BasicRobotState(const Eigen::MatrixXd& X);
+        BasicRobotState(const Eigen::MatrixXd& X, const Eigen::VectorXd& Theta);
+        BasicRobotState(const Eigen::MatrixXd& X, const Eigen::VectorXd& Theta, const Eigen::MatrixXd& P);
 
         const Eigen::MatrixXd getX() const;
         const Eigen::VectorXd getTheta() const;
@@ -74,14 +77,39 @@ class RobotState {
 
         const Eigen::MatrixXd Xinv() const;
 
-        friend std::ostream& operator<<(std::ostream& os, const RobotState& s);  
+        friend std::ostream& operator<<(std::ostream& os, const BasicRobotState& s) {
+            return os << "--------- Robot State -------------\nX:\n" << s.X_
+                      << "\nTheta:\n" << s.Theta_ << "\n-----------------------------------";
+        }
+
+        // Feature offsets address the full covariance, including pose rotations.
+        int covarianceIndex(int column) const;
+        int featureDimension(int column) const;
+        Eigen::MatrixXd groupAdjoint(bool inverse = false) const;
+        void retract(const Eigen::VectorXd& delta, bool right_invariant);
+        Eigen::Matrix3d getFeatureRotation(int column) const requires std::same_as<Model, PoseContactModel>;
+        Eigen::Matrix4d getContactPose(int id) const requires std::same_as<Model, PoseContactModel>;
+        void setFeatureRotation(int column, const Eigen::Matrix3d& rotation) requires std::same_as<Model, PoseContactModel>;
+        void removeFeatureMetadata(int column);
+        void setFeatureIds(const std::map<int,int>& contacts, const std::map<int,int>& landmarks)
+            requires std::same_as<Model, PoseContactModel>;
+        const std::map<int,int>& contactIds() const requires std::same_as<Model, PoseContactModel>;
+        const std::map<int,int>& landmarkIds() const requires std::same_as<Model, PoseContactModel>;
+        void validateLayout() const;
 
     private:
+        [[no_unique_address]] std::conditional_t<std::same_as<Model, PoseContactModel>,
+            detail::PoseContactStorage, detail::EmptyContactStorage> contact_storage_;
         StateType state_type_ = StateType::WorldCentric; 
         Eigen::MatrixXd X_;
         Eigen::VectorXd Theta_;
         Eigen::MatrixXd P_;
 };
+
+using RobotState = BasicRobotState<PointContactModel>;
+using PoseRobotState = BasicRobotState<PoseContactModel>;
+extern template class BasicRobotState<PointContactModel>;
+extern template class BasicRobotState<PoseContactModel>;
 
 } // end inekf namespace
 #endif 

@@ -1,13 +1,17 @@
-# - Config file for the inekf package
-# It defines the following variables
-#  inekf_INCLUDE_DIRS - include directories for inekf
-#  inekf_LIBRARY_DIRS - directories for inekf library
- 
-# Compute paths
-get_filename_component(inekf_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
-set(inekf_INCLUDE_DIRS "@inekf_include_dirs@")
-set(inekf_LIBRARY_DIRS "@inekf_library_dirs@")
-set(inekf_LIBRARIES "@inekf_libraries@")
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(Eigen3 3.3 NO_MODULE)
+if(NOT TARGET inekf::inekf)
+    include("${CMAKE_CURRENT_LIST_DIR}/inekfTargets.cmake")
+endif()
 
-# This causes catkin_simple to link against these libraries
-set(inekf_FOUND_CATKIN_PROJECT true)
+# Preserve the legacy variables while carrying transitive usage requirements.
+get_target_property(inekf_INCLUDE_DIRS inekf::inekf INTERFACE_INCLUDE_DIRECTORIES)
+list(APPEND inekf_INCLUDE_DIRS "${EIGEN3_INCLUDE_DIR}")
+set(inekf_LIBRARIES inekf::inekf)
+get_target_property(_inekf_configs inekf::inekf IMPORTED_CONFIGURATIONS)
+list(GET _inekf_configs 0 _inekf_config)
+get_target_property(_inekf_library inekf::inekf IMPORTED_LOCATION_${_inekf_config})
+get_filename_component(inekf_LIBRARY_DIRS "${_inekf_library}" DIRECTORY)
+set(inekf_FOUND_CATKIN_PROJECT TRUE)
+check_required_components(inekf)

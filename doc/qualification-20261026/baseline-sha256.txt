@@ -1,0 +1,9 @@
+Initial production working tree, before this improvement pass.
+HEAD: 5190b51; benchmark baseline includes the original uncommitted correlated overload.
+a0e7e5840a97d5f4f8af172769dba6eee93dae3e80c5472fa2ac9c73a00eb2f4  CMakeLists.txt
+d36ca413ed2f8ed6681a39c5e4e0bd05abb597b1b703d17bbaa165682e0a1b99  include/InEKF.h
+01dbf0acd6121b49b97e5f160511765b190087c8098a82e03f3d7deb0b8c73f6  src/InEKF.cpp
+e6fa2245ff10fcbbe70d61260a04771ab4fd8a340bf7321c946462797311ebd5  src/LieGroup.cpp
+d3e9b6a30797768e89f8d53f21d7d9cc20c7b4b55a3ca31a3aa0378126eba379  src/RobotState.cpp
+c3c51da9692044ce5550dede6d124485ea08afbe14e949846afff96020cb4ade  src/NoiseParams.cpp
+8c44a9592503740d8a58a843934275949696ef523ec2f115ea202e11e0cf182b  tests/benchmark.cpp

@@ -28,7 +28,8 @@ namespace inekf {
 
 enum ErrorType {LeftInvariant, RightInvariant};
 
-class InEKF {
+template<ContactModel Model>
+class BasicInEKF {
     
     public:
 
@@ -36,40 +37,45 @@ class InEKF {
     /// @name Constructors
     /// @{
         /**
-         * Default Constructor. Initializes the filter with default state (identity rotation, zero velocity, zero position) and noise parameters. 
-         * No contacts, prior landmarks, or magnetic field is set.            gfc = [
-
+         * Default Constructor. Initializes the filter with default state (identity rotation, zero velocity, zero position) and noise parameters.
+         * No contacts, prior landmarks, or magnetic field is set.
          */
-        InEKF();
+        BasicInEKF();
         /**
-         * Initialize filter with noise parameters. Initializes th            gfc = [
-the default (identity rotation, zero velocity, zero position).
+         * Initialize filter with noise parameters. Initializes the state to
+         * the default (identity rotation, zero velocity, zero position).
          * @param params: The noise parameters to be assigned.
          */
-        InEKF(NoiseParams params);
+        BasicInEKF(BasicNoiseParams<Model> params);
         /**
-         * Initialize filter with state. Initializes the noise par            gfc = [
-the default.
+         * Initialize filter with state. Initializes the noise parameters to
+         * the default.
          * @param state: The state to be assigned.
          */
-        InEKF(RobotState state);
+        BasicInEKF(BasicRobotState<Model> state);
         /**
          * Initialize filter with state and noise parameters.
          * @param state: The state to be assigned.
          * @param params: The noise parameters to be assigned.
          */        
-        InEKF(RobotState state, NoiseParams params);
+        BasicInEKF(BasicRobotState<Model> state, BasicNoiseParams<Model> params);
         /**
          * Initialize filter with state, noise, and error type.
          * @param state: The state to be assigned.
          * @param params: The noise parameters to be assigned.
          * @param error_type: The type of invariant error to be used (affects covariance).
          */       
-        InEKF(RobotState state, NoiseParams params, ErrorType error_type);
+        BasicInEKF(BasicRobotState<Model> state, BasicNoiseParams<Model> params, ErrorType error_type);
+        /**
+         * Initialize filter with state, noise, and a custom gravity vector.
+         * @param state: The state to be assigned.
+         * @param params: The noise parameters to be assigned.
+         * @param gravity: Gravity vector in the world frame (z-up), overriding the default (0,0,-9.81).
+         */
+        BasicInEKF(BasicRobotState<Model> state, BasicNoiseParams<Model> params, Eigen::Vector3d gravity);
     /// @}
-	InEKF(RobotState state, NoiseParams params, Eigen::Vector3d gravity);	
 
-    
+
     /// @name Getters
     /// @{
         /**
@@ -79,11 +85,11 @@ the default.
         /**
          * Gets the current state estimate.
          */
-        RobotState getState() const;
+        BasicRobotState<Model> getState() const;
         /**
          * Gets the current noise parameters.
          */
-        NoiseParams getNoiseParams() const;
+        BasicNoiseParams<Model> getNoiseParams() const;
         /**
          * Gets the Kalman gain.
          */
@@ -91,7 +97,7 @@ the default.
 	 /**
          * Gets the Adjoint matrix.
          */
-        Eigen::MatrixXd getAdjoint_SEK3(const RobotState& state) const;
+        Eigen::MatrixXd getAdjoint_SEK3(const BasicRobotState<Model>& state) const;
         /**
          * Gets the innovation.
          */
@@ -135,12 +141,12 @@ the default.
          * Sets the current state estimate
          * @param state: The state estimate to be assigned.
          */
-        void setState(RobotState state);
+        void setState(BasicRobotState<Model> state);
         /**
          * Sets the current noise parameters
          * @param params: The noise parameters to be assigned.
          */
-        void setNoiseParams(NoiseParams params);
+        void setNoiseParams(BasicNoiseParams<Model> params);
         /**
          * Sets the filter's current contact state.
          * @param contacts: A vector of contact ID and indicator pairs. A true indicator means contact is detected.
@@ -197,7 +203,7 @@ the default.
          * Propagates the estimated state mean and covariance forward using inertial measurements. 
          * All landmarks positions are assumed to be static.
          * All contacts velocities are assumed to be zero + Gaussian noise.
-         * The propagation model currently assumes that the covariance is for the right invariant error.
+         * Uses the selected invariant error coordinates. The contact model is a compile-time type.
          * @param imu: 6x1 vector containing stacked angular velocity and linear acceleration measurements
          * @param dt: double indicating how long to integrate the inertial measurements for
          */
@@ -206,7 +212,7 @@ the default.
          * Computes the residual between the updated state estimate and the measured forward kinematics between the IMU and a set of contact frames.
          * @param measured_kinematics: the measured kinematics containing the contact id, relative pose measurement in the IMU frame, and covariance
          */
-        Eigen::VectorXd ComputeResidual(const vectorKinematics& measured_kinematics);
+        Eigen::VectorXd ComputeResidual(const vectorKinematics& measured_kinematics) requires std::same_as<Model, PointContactModel>;
         /** 
          * Corrects the state estimate using the measured forward kinematics between the IMU and a set of contact frames.
          * If contact is indicated but not included in the state, the state is augmented to include the estimated contact position.
@@ -214,8 +220,43 @@ the default.
          * This is a right-invariant measurement model. Example usage can be found in @include kinematics.cpp
          * @param measured_kinematics: the measured kinematics containing the contact id, relative pose measurement in the IMU frame, and covariance
          */
-        void CorrectKinematics(const vectorKinematics& measured_kinematics); 
-        /** 
+        void CorrectKinematics(const vectorKinematics& measured_kinematics) requires std::same_as<Model, PointContactModel>;
+        /**
+         * Correlated-covariance overload of CorrectKinematics.
+         *
+         * Identical to the single-argument version, but additionally accepts
+         * off-diagonal cross-covariance blocks between distinct contacts. This
+         * lets several contact points that are reconstructed from the same leg
+         * forward kinematics (e.g. the four corners of one rigid foot) enter as
+         * one correlated measurement instead of being treated as independent.
+         *
+         * The block-diagonal measurement noise N built by the single-argument
+         * version reads only each contact's own 3x3 position covariance; this
+         * overload fills the cross blocks of N as well.
+         *
+         * @param measured_kinematics  the per-contact relative pose measurements
+         *        and their 6x6 covariances (same as the single-argument version).
+         * @param cross_covariances  3x3 cross-covariance blocks keyed by a pair
+         *        of contact IDs. The entry under key {i, j} is Cov(meas_i, meas_j)
+         *        expressed in the IMU frame (same frame/convention as the
+         *        translation block Kinematics::covariance.block<3,3>(3,3)). The
+         *        reverse pair is inferred by transposition, so providing either
+         *        {i, j} or {j, i} is sufficient. Pairs that are absent, or that
+         *        reference an inactive or unknown contact, contribute zero.
+         *        Cross terms apply to correction, joint contact initialization,
+         *        and mixed correction/initialization in this call. Measurements
+         *        must be independent of the prior state and previous calls.
+         *        The complete supplied measurement covariance must be finite,
+         *        symmetric, and positive semidefinite; the innovation covariance
+         *        must be positive definite (add a justified independent noise
+         *        floor when rigidly related points would make it singular).
+         *        An empty map reproduces the single-argument behavior.
+         * @throws std::invalid_argument if both pair orientations disagree.
+         * @throws std::runtime_error if the innovation is not positive definite.
+         */
+        void CorrectKinematics(const vectorKinematics& measured_kinematics,
+                               const std::map<std::pair<int,int>, Eigen::Matrix3d>& cross_covariances) requires std::same_as<Model, PointContactModel>;
+        /**
          * Corrects the state estimate using the measured position between a set of contact frames and the IMU.
          * If the landmark is not included in the state, the state is augmented to include the estimated landmark position. 
          * This is a right-invariant measurement model.
@@ -244,11 +285,31 @@ the default.
      * Testing
      */
 
+        /** Return pose innovations -Log(T_WF^-1 T_WI Z_IF) for active known feet. */
+        Eigen::VectorXd ComputeResidual(const vectorPoseKinematics& measurements) const
+            requires std::same_as<Model, PoseContactModel>;
+        /** Correct/initialize joint foot poses with right-local [translation; rotation] FK noise.
+         * Cross blocks are Cov(n_i,n_j) in the two foot frames. Touchdown is used once.
+         * False contact flags remove complete pose states even for an empty batch.
+         * Invalid inputs, singular innovations and the pi log branch fail atomically.
+         * See doc/pose-contact-math.md for tangent and covariance conventions.
+         */
+        void CorrectKinematics(const vectorPoseKinematics& measurements,
+                               const std::map<std::pair<int,int>, Matrix6d>& cross_covariances = {})
+            requires std::same_as<Model, PoseContactModel>;
+        /** Return world foot poses; their uncertainty remains in the full joint state. */
+        std::map<int,Eigen::Matrix4d> getEstimatedContactPoses() const
+            requires std::same_as<Model, PoseContactModel>;
+
     private:
+        void initializeStateMetadata();
+        void CorrectPoseBatch(const vectorPoseKinematics& measurements,
+                              const std::map<std::pair<int,int>, Matrix6d>& cross_covariances)
+            requires std::same_as<Model, PoseContactModel>;
         ErrorType error_type_ = ErrorType::LeftInvariant; 
         bool estimate_bias_ = true;  
-        RobotState state_;
-        NoiseParams noise_params_;
+        BasicRobotState<Model> state_;
+        BasicNoiseParams<Model> noise_params_;
         const Eigen::Vector3d g_; // Gravity vector in world frame (z-up)
         std::map<int,bool> contacts_;
         std::map<int,int> estimated_contact_positions_;
@@ -259,16 +320,24 @@ the default.
         Eigen::VectorXd Z_; // innovation
         Eigen::VectorXd Y_; // residual
 
-        Eigen::MatrixXd StateTransitionMatrix(Eigen::Vector3d& w, Eigen::Vector3d& a, double dt);
+        Eigen::MatrixXd StateTransitionMatrix(const Eigen::Vector3d& w, const Eigen::Vector3d& a,
+                                             double dt, const Eigen::Matrix3d& G0,
+                                             const Eigen::Matrix3d& G1, const Eigen::Matrix3d& G2);
         Eigen::MatrixXd DiscreteNoiseMatrix(Eigen::MatrixXd& Phi, double dt);
 
         // Corrects state using invariant observation models
         void CorrectRightInvariant(const Observation& obs);
         void CorrectLeftInvariant(const Observation& obs);
-        void CorrectRightInvariant(const Eigen::MatrixXd& Z, const Eigen::MatrixXd& H, const Eigen::MatrixXd& N);
+        void CorrectRightInvariant(const Eigen::MatrixXd& Z, const Eigen::MatrixXd& H, const Eigen::MatrixXd& N,
+                                   const Eigen::MatrixXd& state_noise_cross = Eigen::MatrixXd(),
+                                   bool covariance_is_right = false);
         void CorrectLeftInvariant(const Eigen::MatrixXd& Z, const Eigen::MatrixXd& H, const Eigen::MatrixXd& N);
         // void CorrectFullState(const Observation& obs); // TODO
 };
 
+using InEKF = BasicInEKF<PointContactModel>;
+using PoseInEKF = BasicInEKF<PoseContactModel>;
+extern template class BasicInEKF<PointContactModel>;
+extern template class BasicInEKF<PoseContactModel>;
 } // end inekf namespace
 #endif 

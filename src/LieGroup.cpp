@@ -37,8 +37,24 @@ Eigen::Matrix3d Gamma_SO3(const Eigen::Vector3d& w, int m) {
     assert(m>=0);
     Eigen::Matrix3d I = Eigen::Matrix3d::Identity();
     double theta = w.norm();
-    if (theta < TOLERANCE) {
-        return (1.0/factorial(m))*I; // TODO: There is a better small value approximation for exp() given in Trawny p.19
+    if (theta < 0.5) {
+        // Sum scalar coefficients after reducing W^3 = -theta^2 W. This avoids
+        // cancellation in 1-cos(theta) and the higher integral remainders.
+        double inverse_factorial = 1.0;
+        for (int k=2; k<=m; ++k) inverse_factorial /= k;
+        double odd_term = inverse_factorial / (m+1);
+        double even_term = odd_term / (m+2);
+        double odd = odd_term, even = even_term;
+        const double negative_theta2 = -theta*theta;
+        for (int k=1; k<=8; ++k) {
+            odd_term *= negative_theta2 / ((m+2*k)*(m+2*k+1.0));
+            even_term *= negative_theta2 / ((m+2*k+1.0)*(m+2*k+2.0));
+            odd += odd_term;
+            even += even_term;
+            if (std::abs(odd_term)+std::abs(even_term) < 1e-18*inverse_factorial) break;
+        }
+        const Eigen::Matrix3d W = skew(w);
+        return inverse_factorial*I + odd*W + even*(W*W);
     } 
     Eigen::Matrix3d A = skew(w);
     double theta2 =  theta*theta;
@@ -103,9 +119,9 @@ Eigen::MatrixXd Exp_SEK3(const Eigen::VectorXd& v) {
     Eigen::Vector3d w = v.head(3);
     double theta = w.norm();
     Eigen::Matrix3d I = Eigen::Matrix3d::Identity();
-    if (theta < TOLERANCE) {
-        R = I;
-        Jl = I;
+    if (theta < 0.5) {
+        R = Gamma_SO3(w,0);
+        Jl = Gamma_SO3(w,1);
     } else {
         Eigen::Matrix3d A = skew(w);
         double theta2 = theta*theta;
